@@ -5,23 +5,148 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>회원가입 · 로그인 | 오늘 어디서 만나?</title>
   <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/auth/ui.css" />
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap page">
     <a class="back" href="/">← 처음으로</a>
-    <h1>🔐 회원가입 · 로그인</h1>
-    <p style="color: var(--sub); margin-top: 6px;">아톤 사내 계정(@atoncorp.com)과 카카오로 시작해요</p>
-    <span class="owner">담당: 김정우</span>
+    <h1 id="title">🔐 회원가입 · 로그인</h1>
+    <p class="lead" id="lead">아톤 사내 계정(@atoncorp.com)이나 카카오로 시작해요</p>
 
-    <!-- 이 파일(src/auth/index.html)부터 화면을 만들어 주세요 -->
-    <div class="todo">
-      <strong>🚧 준비 중</strong>
-      <ul>
-        <li>아톤 사내 계정(@atoncorp.com) + 인증번호 로그인</li>
-        <li>카카오 로그인 · 닉네임 설정</li>
-        <li>카카오톡 초대 링크 뿌리기 · 회원탈퇴</li>
-      </ul>
-    </div>
+    <div class="alert hidden" id="alert" role="alert"></div>
+    <div class="banner hidden" id="inviteBanner"></div>
+
+    <p class="muted" id="loading" style="margin-top:24px">불러오는 중…</p>
+
+    <!-- 1. 로그인 / 가입 -->
+    <section id="vLogin" class="hidden">
+      <div class="panel">
+        <h2>아톤 사내 계정으로 시작</h2>
+        <form id="emailForm" novalidate>
+          <div class="field">
+            <label for="email">회사 이메일</label>
+            <div class="row">
+              <input class="input" id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@atoncorp.com" />
+              <button class="btn small" id="sendBtn" type="submit">인증번호 받기</button>
+            </div>
+            <div class="hint" id="emailHint"></div>
+          </div>
+        </form>
+        <form id="codeForm" class="hidden" novalidate>
+          <div class="field">
+            <label for="code">인증번호 6자리 <span class="muted" id="timer"></span></label>
+            <input class="input code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" />
+            <div class="hint" id="codeHint"></div>
+          </div>
+          <button class="btn block" id="verifyBtn" type="submit">확인</button>
+          <div style="text-align:center;margin-top:6px"><button type="button" class="link" id="resendBtn">인증번호 다시 받기</button></div>
+        </form>
+
+        <div class="or">또는</div>
+        <button class="btn kakao block" id="kakaoBtn" type="button" style="margin-top:8px">카카오로 시작하기</button>
+        <p class="muted hidden" id="kakaoOff" style="text-align:center;margin-top:6px">카카오 로그인은 준비 중이에요.</p>
+      </div>
+
+      <div class="panel">
+        <label class="check"><input type="checkbox" id="agreeAge" /><span>(필수) 만 14세 이상입니다.</span></label>
+        <label class="check"><input type="checkbox" id="agreePrivacy" /><span>(필수) 개인정보 수집·이용에 동의합니다. <button type="button" class="link" id="termsBtn">내용 보기</button></span></label>
+        <dl class="terms hidden" id="terms">
+          <dt>수집 항목</dt><dd>회사 이메일 또는 카카오 회원번호, 닉네임</dd>
+          <dt>이용 목적</dt><dd>회원 식별·로그인, 모임 참여자 표시, 친구 초대</dd>
+          <dt>보유 기간</dt><dd>회원탈퇴 시 즉시 파기</dd>
+          <dd>동의를 거부할 수 있으나, 거부하면 서비스를 이용할 수 없어요.</dd>
+        </dl>
+        <p class="muted" style="margin-top:10px">처음이면 자동으로 가입되고, 이미 가입했다면 로그인돼요.</p>
+      </div>
+    </section>
+
+    <!-- 2. 닉네임 -->
+    <section id="vNick" class="hidden">
+      <form class="panel" id="nickForm" novalidate>
+        <h2 id="nickTitle">닉네임을 정해 주세요</h2>
+        <p class="muted">모임에서 친구들에게 보이는 이름이에요.</p>
+        <div class="field">
+          <div class="row">
+            <input class="input" id="nick" autocomplete="nickname" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="예) 막차탄너구리" />
+            <button class="btn gray small" id="diceBtn" type="button">🎲 랜덤</button>
+          </div>
+          <div class="hint" id="nickHint" aria-live="polite"></div>
+          <p class="muted">2~10자 · 한글/영문/숫자/밑줄(_) · <span id="cnt">0/10</span></p>
+        </div>
+        <button class="btn block" id="nickBtn" type="submit" disabled>시작하기</button>
+        <div style="text-align:center;margin-top:6px"><button type="button" class="link" id="nickCancel">취소</button></div>
+      </form>
+    </section>
+
+    <!-- 3. 내 정보 -->
+    <section id="vMe" class="hidden">
+      <div class="panel">
+        <div class="profile">
+          <div class="avatar" id="avatar"></div>
+          <div>
+            <div class="nick" id="meNick"></div>
+            <div class="muted" id="meMethod"></div>
+          </div>
+        </div>
+        <dl class="kv">
+          <dt>가입일</dt><dd id="meJoined"></dd>
+        </dl>
+        <div class="btn-grid">
+          <button class="btn line" id="renameBtn" type="button">닉네임 변경</button>
+          <button class="btn gray" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>💌 친구 초대하기</h2>
+        <p class="muted">아래 링크로 가입한 친구는 내 초대로 표시돼요. <span id="inviteCount"></span></p>
+        <div class="copybox"><input class="input" id="inviteUrl" readonly /></div>
+        <div class="btn-grid">
+          <button class="btn kakao" id="inviteKakao" type="button">카카오톡으로 초대</button>
+          <button class="btn line" id="inviteCopy" type="button">링크 복사</button>
+        </div>
+        <button class="btn gray block hidden" id="inviteNative" type="button">다른 앱으로 보내기</button>
+      </div>
+
+      <div style="text-align:right;margin-top:16px"><button class="link red" id="withdrawBtn" type="button">회원탈퇴</button></div>
+    </section>
+
+    <!-- 4. 회원탈퇴 -->
+    <section id="vWithdraw" class="hidden">
+      <div class="panel">
+        <h2>정말 탈퇴할까요?</h2>
+        <ul class="warn">
+          <li>계정과 닉네임 <b id="wdNick"></b>이(가) 즉시 삭제돼요.</li>
+          <li>삭제된 정보는 복구할 수 없어요.</li>
+          <li>내가 만든 공유 링크는 남지만, 보낸 사람 이름은 사라져요.</li>
+          <li>같은 계정으로 언제든 다시 가입할 수 있어요.</li>
+        </ul>
+      </div>
+      <form class="panel" id="wdForm" novalidate>
+        <label class="check"><input type="checkbox" id="wdAgree" /><span>위 내용을 모두 확인했어요.</span></label>
+        <div class="field">
+          <label for="wdConfirm">확인을 위해 닉네임 <b id="wdNick2"></b>을(를) 입력해 주세요</label>
+          <input class="input" id="wdConfirm" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <div class="hint err" id="wdHint"></div>
+        </div>
+        <button class="btn danger block" id="wdSubmit" type="submit" disabled>탈퇴하기</button>
+        <button class="btn gray block" id="wdCancel" type="button">계속 이용할래요</button>
+      </form>
+    </section>
+
+    <!-- 5. 탈퇴 완료 -->
+    <section id="vBye" class="hidden">
+      <div class="panel" style="text-align:center">
+        <div style="font-size:40px">👋</div>
+        <h2 style="margin-top:8px">탈퇴가 완료됐어요</h2>
+        <p class="muted">그동안 함께해 줘서 고마워요. 언제든 다시 만나요!</p>
+        <a class="btn block" href="/">처음으로</a>
+      </div>
+    </section>
   </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/share/kakao.js"></script>
+  <script src="/auth/auth.js"></script>
 </body>
 </html>
