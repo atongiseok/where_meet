@@ -4,24 +4,68 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>공유하기 | 오늘 어디서 만나?</title>
+  <meta property="og:title" content="오늘 어디서 만나?" />
+  <meta property="og:description" content="모임 장소가 정해졌어요! 눌러서 확인해 보세요." />
   <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/auth/ui.css" />
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap page">
     <a class="back" href="/">← 처음으로</a>
-    <h1>📤 공유하기</h1>
-    <p style="color: var(--sub); margin-top: 6px;">정한 장소를 친구들에게 알려요</p>
-    <span class="owner">담당: 김정우</span>
+    <h1 id="title">📤 공유하기</h1>
+    <p class="lead" id="lead">정한 장소를 친구들에게 알려요</p>
+    <div class="alert hidden" id="alert" role="alert"></div>
+    <p class="muted" id="loading" style="margin-top:24px">불러오는 중…</p>
 
-    <!-- 이 파일(src/share/index.html)부터 화면을 만들어 주세요 -->
-    <div class="todo">
-      <strong>🚧 준비 중</strong>
-      <ul>
-        <li>링크 복사</li>
-        <li>카카오톡 공유</li>
-        <li>공유 받은 화면</li>
-      </ul>
-    </div>
+    <!-- 공유 받은 화면 -->
+    <section id="vView" class="hidden">
+      <div class="panel">
+        <div class="place-card" id="viewCard"></div>
+        <a class="btn block" id="viewMap" target="_blank" rel="noopener">🗺️ 네이버 지도에서 보기</a>
+        <div class="btn-grid">
+          <button class="btn kakao" id="viewKakao" type="button">카카오톡으로 전달</button>
+          <button class="btn line" id="viewCopy" type="button">링크 복사</button>
+        </div>
+      </div>
+      <div class="panel" style="text-align:center">
+        <p class="muted">다음 모임 장소는 같이 정해 볼까요?</p>
+        <a class="btn line block" href="/">오늘 어디서 만나? 시작하기</a>
+      </div>
+    </section>
+
+    <!-- 공유 만들기 -->
+    <section id="vCompose" class="hidden">
+      <form class="panel" id="composeForm" novalidate>
+        <h2>어디서 만날지 알려 주세요</h2>
+        <div class="field"><label for="fPlace">장소 이름 *</label><input class="input" id="fPlace" maxlength="60" placeholder="예) 삼각지 우동집" /></div>
+        <div class="field"><label for="fArea">지역</label><input class="input" id="fArea" maxlength="20" placeholder="예) 용산" /></div>
+        <div class="field"><label for="fAddress">주소</label><input class="input" id="fAddress" maxlength="120" placeholder="예) 서울 용산구 한강대로 …" /></div>
+        <div class="field"><label for="fWhen">언제</label><input class="input" id="fWhen" maxlength="40" placeholder="예) 12/20(금) 저녁 7시" /></div>
+        <div class="field"><label for="fTitle">모임 이름</label><input class="input" id="fTitle" maxlength="40" placeholder="예) 재무팀 송년회" /></div>
+        <div class="field"><label for="fMemo">한마디</label><textarea class="input" id="fMemo" maxlength="300" rows="3" placeholder="예) 2번 출구에서 만나요!"></textarea></div>
+        <div class="hint err" id="composeHint"></div>
+        <button class="btn block" id="composeBtn" type="submit">공유 링크 만들기</button>
+      </form>
+    </section>
+
+    <!-- 공유 링크 완성 -->
+    <section id="vDone" class="hidden">
+      <div class="panel">
+        <div class="place-card" id="doneCard"></div>
+        <div class="copybox"><input class="input" id="doneUrl" readonly /></div>
+        <div class="btn-grid">
+          <button class="btn kakao" id="doneKakao" type="button">카카오톡 공유</button>
+          <button class="btn line" id="doneCopy" type="button">링크 복사</button>
+        </div>
+        <button class="btn gray block hidden" id="doneNative" type="button">다른 앱으로 보내기</button>
+        <a class="btn gray block" id="doneOpen">공유 화면 미리 보기</a>
+      </div>
+    </section>
   </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/auth/client.js"></script>
+  <script src="/share/kakao.js"></script>
+  <script src="/share/share.js"></script>
 </body>
 </html>
