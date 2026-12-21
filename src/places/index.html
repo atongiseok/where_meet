@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>역 주변 맛집 | 오늘 어디서 만나?</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/auth/ui.css" />
+  <link rel="stylesheet" href="/places/places.css" />
+</head>
+<body>
+  <div class="wrap page">
+    <a class="back" href="/">← 처음으로</a>
+    <h1>🍽️ 역 주변 맛집</h1>
+    <p class="lead">서울 지하철역과 테마를 고르면 근처 식당을 찾아드려요</p>
+    <div class="alert hidden" id="alert" role="alert"></div>
+
+    <div class="panel">
+      <div class="field" style="margin-top:0">
+        <label for="station">지하철역</label>
+        <div class="suggest-wrap">
+          <input class="input" id="station" autocomplete="off" placeholder="예) 삼각지, 성수, 홍대입구" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" />
+          <ul class="suggest hidden" id="suggest" role="listbox"></ul>
+        </div>
+        <div class="hint" id="stationHint"></div>
+      </div>
+
+      <div class="field">
+        <label>테마</label>
+        <div class="chips" id="themes" role="radiogroup" aria-label="테마"></div>
+      </div>
+
+      <div class="field">
+        <label>역에서 거리</label>
+        <div class="chips" id="radii" role="radiogroup" aria-label="거리"></div>
+      </div>
+    </div>
+
+    <div id="resultHead" class="result-head hidden"></div>
+    <ul class="places" id="places"></ul>
+    <p class="muted hidden" id="empty" style="text-align:center;margin-top:24px"></p>
+    <p class="muted credit">장소 정보: 카카오맵</p>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/places/places.js"></script>
+</body>
+</html>

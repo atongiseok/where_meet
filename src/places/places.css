@@ -1,0 +1,26 @@
+/* 역 주변 맛집 (담당: 김정우) — /style.css, /auth/ui.css 위에 덧붙임 */
+.suggest-wrap { position: relative; }
+.suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5; list-style: none; margin: 0; padding: 6px; background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.12); max-height: 280px; overflow-y: auto; }
+.suggest li { padding: 10px 12px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+.suggest li[aria-selected="true"], .suggest li:hover { background: #fff3ec; }
+.suggest .lines { color: var(--sub); font-size: 12px; text-align: right; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: inherit; font-size: 14px; border: 1.5px solid #eadfd8; background: #fff; color: var(--text); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+.chip[aria-checked="true"] { background: var(--main); border-color: var(--main); color: #fff; font-weight: 600; }
+
+.result-head { margin-top: 20px; font-size: 15px; }
+.result-head b { color: var(--main-dark); }
+.places { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.place { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.place .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.place .name { font-size: 17px; font-weight: 700; word-break: break-all; }
+.place .dist { flex: none; font-size: 13px; color: var(--main-dark); background: #ffe9df; border-radius: 999px; padding: 2px 8px; }
+.place .cat { font-size: 13px; color: var(--sub); margin-top: 2px; }
+.place .addr { font-size: 14px; margin-top: 6px; }
+.place .acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 12px; }
+.place .acts .btn { text-align: center; padding: 9px 4px; font-size: 13.5px; border-radius: 10px; }
+.skeleton { height: 108px; border-radius: var(--radius); background: linear-gradient(90deg,#f6eee9 25%,#fbf5f1 50%,#f6eee9 75%); background-size: 200% 100%; animation: sk 1.2s infinite; }
+@keyframes sk { to { background-position: -200% 0; } }
+.credit { text-align: right; margin-top: 12px; font-size: 12px; }
+.suggest-wrap .input { width: 100%; }
