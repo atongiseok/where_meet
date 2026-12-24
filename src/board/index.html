@@ -1,27 +1,281 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>게시판 | 오늘 어디서 만나?</title>
-  <link rel="stylesheet" href="/style.css" />
+<meta charset="utf-8">
+<title>공지사항 | 오늘 어디서 만나?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+:root{color-scheme:light;--night:#120f17;--case:#1c1917;--paper:#d9d2c3;--card:#f1ece2;--ink:#1c1917;--green:#14532d;--mint:#bbf7d0;--yellow:#facc15;--lime:#39ff14;--red:#be123c;--soft:#57504a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--night);color:var(--ink);font:15px/1.7 Galmuri14,Galmuri11,"DungGeunMo","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,button,.b{font-family:Galmuri11,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:700}
+button,input,textarea{font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 16px;border:4px solid var(--ink);border-radius:0;background:var(--card);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(4px,4px);box-shadow:none}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:4px solid #2563eb;outline-offset:3px}
+.go{background:var(--yellow)}.dk{background:#33291f;color:var(--lime)}.no{background:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <a class="back" href="/">← 처음으로</a>
-    <h1>📋 게시판</h1>
-    <p style="color: var(--sub); margin-top: 6px;">공지사항과 회원게시판</p>
-    <span class="owner">담당: 권기석</span>
+<!-- 공지사항 화면 (담당: 권기석) — 서버 기능은 routes.js, 설명은 README.md -->
+<style>
+.lines{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.case{max-width:800px;margin:clamp(12px,4vw,44px) auto;width:calc(100% - 32px);background:var(--case);border:4px solid var(--case);border-radius:12px;box-shadow:6px 6px 0 6px #0a080d}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--yellow);min-height:56px}
+.bar svg{flex:none}
+.bar button{margin-left:auto;font-size:13px;border:2px solid var(--lime);border-radius:4px;box-shadow:none;background:#0c1a0c;color:var(--lime);padding:4px 12px}
+main{position:relative;background:var(--paper);border-block:4px solid #000;padding:clamp(18px,4vw,36px) clamp(14px,4vw,32px) 40px;min-height:70vh}
+main::after,.sign::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 3px,#0000000d 3px 5px)}
+.sign{position:relative;background:var(--green);border:4px solid #000;box-shadow:4px 4px 0 var(--ink);text-align:center;color:var(--mint);padding:12px 14px 24px}
+.sign h1{margin:4px 0;font-size:clamp(28px,7vw,36px);line-height:1.2;color:var(--yellow);text-shadow:3px 3px 0 #000}
+.sign p{margin:0}
+.tag{display:table;position:relative;margin:-16px auto 0;background:var(--ink);color:var(--lime);padding:4px 14px;font-size:13px;border:2px solid #000}
+.track{display:block;width:100%;height:58px;margin-top:4px}
+.tr{animation:ride 9s steps(90) infinite}
+@keyframes ride{0%{transform:translateX(-150px)}35%,65%{transform:translateX(265px)}100%{transform:translateX(690px)}}
+.pf{animation:pf 1s steps(2) infinite}@keyframes pf{50%{opacity:.35}}
+</style>
+<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22H100" stroke="#12352f" stroke-width="1.6"/><path d="M8 0V100" stroke="#4a1420" stroke-width="1.6"/><path d="M0 47L100 53" stroke="#12354a" stroke-width="1.6"/><path d="M0 80L100 74" stroke="#4a3310" stroke-width="1.6"/></svg>
+<div class="case">
+<header class="bar">
+<svg width="28" height="28" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#be123c" d="M0 0h14v14H0z"/><path fill="#fff" d="M3 2h8v8H3zM3 11h2v1H3zM9 11h2v1H9z"/><path fill="#1c1917" d="M4 3h6v3H4zM4 8h1v1H4zM9 8h1v1H9z"/></svg>
+<a class="b" href="/" style="color:inherit;text-decoration:none">◀ 처음으로</a>
+<button id="mode" type="button" hidden></button>
+</header>
+<main>
+<div class="sign"><p>AI동호회 알림</p><h1>공지사항 전광판</h1><p id="count">열차 정보를 불러오는 중</p></div>
+<span class="tag">NOTICE BOARD V1.0</span>
 
-    <!-- 이 파일(src/board/index.html)부터 화면을 만들어 주세요 -->
-    <div class="todo">
-      <strong>🚧 준비 중</strong>
-      <ul>
-        <li>공지사항 목록 · 상세</li>
-        <li>회원게시판 글쓰기 · 목록 · 상세</li>
-        <li>댓글 (선택)</li>
-      </ul>
-    </div>
-  </div>
+<style>
+.tools{margin:0 0 14px}.tools input{flex:1 1 200px}
+input[type=search],input[type=text],textarea{width:100%;min-height:48px;padding:10px 12px;border:4px solid var(--ink);border-radius:0;background:#fffdf7;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.chips label{position:relative;display:flex}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips span{border:3px solid var(--ink);background:var(--card);padding:7px 14px;min-height:44px;font-size:15px}
+.chips :checked+span{background:var(--ink);color:var(--yellow)}
+.chips :focus-visible+span{outline:4px solid #2563eb;outline-offset:2px}
+#new{width:100%;font-size:18px;min-height:52px;margin:0 0 14px}
+#new i{font-style:normal;color:var(--red)}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+#list button{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:10px 12px;line-height:1.45}
+#list button:hover{background:#fff}
+#list .t{flex:1}
+#list strong{display:block;font-size:18px;margin:6px 0 2px}
+#list small,.meta{font:13px/1.5 Galmuri11,sans-serif;color:var(--soft)}
+#list img{flex:none;width:64px;height:64px;object-fit:cover;border:3px solid var(--ink)}
+.k{display:inline-block;font:700 13px/1 Galmuri11,sans-serif;padding:5px 8px;margin-right:6px;color:#fff;background:var(--green)}
+.k.긴급{background:var(--red)}.k.모임{background:#1e4e8c}.k.n{background:var(--yellow);color:var(--ink)}
+#login{display:block;margin-top:14px;padding:14px;text-align:center;color:var(--ink);text-decoration:none;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#msg{border:4px solid var(--ink);background:var(--card);box-shadow:4px 4px 0 var(--ink);padding:24px 18px;text-align:center;margin:0}
+</style>
+<section id="vList">
+<svg class="track" viewBox="0 0 660 92" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">
+<path fill="#8d8474" d="M-300 80H960v4H-300z"/><path fill="#6b6357" d="M-300 86H960v6H-300z"/>
+<g class="tr"><g class="pf" fill="#a79bc4"><path d="M-34 50h16v12h-16zM-28 44h8v6h-8z"/><path d="M-62 54h12v8h-12z" fill="#c4bbd8"/></g>
+<path fill="#1c1917" d="M44 10h40v4H44zM60 14h8v10h-8zM0 24h128v52H0zM14 76h22v6H14zM92 76h22v6H92z"/><path fill="#1f9d62" d="M4 28h120v12H4z"/><path fill="#facc15" d="M4 40h120v24H4z"/><path fill="#146c43" d="M4 64h120v8H4z"/><path fill="#2563eb" d="M12 42h18v14H12zM36 42h18v14H36zM80 42h16v14H80z"/><path fill="#93c5fd" d="M12 42h6v6h-6zM36 42h6v6h-6zM80 42h6v6h-6z"/><path fill="#ea580c" d="M60 40h14v32H60z"/><path fill="#7dd3fc" d="M102 40h22v18h-22z"/><path fill="#fff7c2" d="M116 62h8v6h-8z"/></g>
+</svg>
+<button id="new" class="go" type="button" hidden><i>★</i> 공지 등록 <i>★</i></button>
+<div class="row tools"><input id="q" type="search" placeholder="제목, 내용 검색" aria-label="공지 검색"></div>
+<ul id="list"></ul>
+<p id="msg" role="status">공지를 불러오는 중이에요.</p>
+<a id="login" class="go b" href="/auth/?next=/board/" hidden>로그인하고 공지 보기</a>
+</section>
+
+<style>
+.panel{background:var(--card);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:clamp(16px,4vw,28px);margin:20px 0}
+.panel h2{font-size:24px;line-height:1.35;margin:12px 0 6px}
+.txt{white-space:pre-wrap;margin:18px 0;font-size:16px;line-height:1.8}
+.txt a{color:#1e4e8c}
+#pics{display:grid;gap:14px}
+#pics button{padding:0;box-shadow:none;justify-self:start;max-width:100%;cursor:zoom-in}
+#pics img{display:block;max-width:100%;height:auto}
+.miss{border:3px dashed var(--soft);padding:20px;color:var(--soft)}
+.acts{margin-top:24px;padding-top:18px;border-top:4px dotted var(--ink)}
+#view{margin:auto;padding:0;border:4px solid var(--yellow);background:#000;max-width:96vw;max-height:94vh}
+#view::backdrop{background:#000c}
+#view img{display:block;max-width:calc(96vw - 8px);max-height:calc(94vh - 8px)}
+#view button{position:fixed;top:16px;right:16px}
+</style>
+<section id="vRead" hidden>
+<div style="margin-top:20px"><button id="back" type="button">◀ 목록으로</button></div>
+<article class="panel"><div id="kinds"></div><h2 id="rT" tabindex="-1"></h2><div class="meta" id="rM"></div><div class="txt" id="rB"></div><div id="pics"></div>
+<div class="row acts" id="acts" hidden><button id="edit" class="go" type="button">수정</button><button id="del" type="button">삭제</button>
+<span class="row" id="sure" hidden><b>이미지까지 완전히 지워져요.</b><button id="yes" class="no" type="button">삭제하기</button><button id="nah" type="button">취소</button></span></div>
+<p id="rE" role="alert" hidden></p></article>
+</section>
+
+<style>
+#f{display:grid;gap:18px}#f h2{margin:0}
+#f .l{display:block;font-weight:700;margin-bottom:6px}
+#body{min-height:220px;resize:vertical;line-height:1.7;display:block}
+.drop{position:relative;border:4px dashed var(--ink);background:#fffdf7;padding:20px;text-align:center}
+.drop.on{background:#fff3b8}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:focus-within{outline:4px solid #2563eb;outline-offset:3px}
+#th{display:flex;flex-wrap:wrap;gap:12px}#th:not(:empty){margin-top:14px}
+#th div{width:112px}#th img{display:block;width:112px;height:112px;object-fit:cover;border:3px solid var(--ink)}
+#th button{width:100%;font-size:13px;box-shadow:none;border-width:3px;border-top:0;padding:4px}
+.err{color:var(--red);font-weight:700;margin:0}
+</style>
+<section id="vWrite" hidden>
+<form id="f" class="panel" novalidate>
+<h2 id="fH">공지 등록</h2>
+<div><span class="l" id="cl">분류</span><fieldset class="chips" id="cat" aria-labelledby="cl"></fieldset></div>
+<div><label class="l" for="title">제목</label><input id="title" type="text" maxlength="100" autocomplete="off"></div>
+<div><label class="l" for="body">내용</label><textarea id="body" maxlength="10000"></textarea></div>
+<div><span class="l">이미지 <span id="n">0</span>/10</span><div class="drop" id="drop"><input id="file" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp" aria-label="이미지 첨부"><b>눌러서 고르거나 여기로 끌어다 놓기</b><br><small>JPG, PNG, GIF, WebP</small></div><div id="th"></div></div>
+<p class="err" id="fE" role="alert" hidden></p>
+<div class="row"><button class="go" id="save">등록하기</button><button id="cancel" type="button">취소</button></div>
+</form>
+</section>
+</main>
+<style>.foot{color:#a8a29e;font-size:13px;justify-content:space-between}.foot b{color:var(--yellow)}</style>
+<footer class="bar foot"><span id="role">확인 중</span><b>다음 역은 새 소식입니다</b></footer>
+</div>
+<dialog id="view" aria-label="이미지 크게 보기"><img alt="첨부 이미지"><button type="button">닫기</button></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), CATS=['일반','모임','긴급'], KEY='notice-draft';
+let admin=false,needLogin=false,preview=false,items=null,problem='',view='list',cur=null,d=null,busy=0,saving=false,shown='',fresh=[];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const chips=(box,name,arr)=>arr.forEach((c,i)=>{const l=el('label'),r=el('input');r.type='radio';r.name=name;r.value=c;r.id=name+i;r.checked=!i;l.append(r,el('span','',c));box.append(l)});
+chips($('cat'),'cat',CATS);
+const pick=n=>document.querySelector(`[name=${n}]:checked`).value;
+const boss=()=>admin&&!preview;
+const src=id=>'/api/board/images/'+encodeURIComponent(id);
+async function api(path,opts={}){
+  const json=opts.body&&!(opts.body instanceof Blob);
+  const r=await fetch('/api/board'+path,{method:opts.method||'GET',credentials:'same-origin',headers:json?{'Content-Type':'application/json'}:opts.body?{'Content-Type':opts.body.type}:{},body:json?JSON.stringify(opts.body):opts.body});
+  const v=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(v.message||'문제가 생겼어요. 잠시 후 다시 시도해 주세요.'),{code:v.error,shown:true});
+  return v;
+}
+const pics=x=>Array.isArray(x.images)?x.images.filter(i=>typeof i==='string'):[];
+const day=s=>{const t=new Date(s);return isNaN(t)?'':t.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'})};
+const kinds=x=>{const a=[];const c=CATS.includes(x.category)?x.category:'일반';a.push(el('span','k '+c,c));if(Date.now()-new Date(x.createdAt)<3*864e5)a.push(el('span','k n','NEW'));return a};
+const pic=id=>{const i=el('img');i.alt='첨부 이미지';i.src=src(id);return i};
+const err=(id,t)=>{$(id).textContent=t||'';$(id).hidden=!t};
+const why=e=>e?.shown?e.message:'연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.';
+
+function draw(){
+  $('vList').hidden=view!=='list';$('vRead').hidden=view!=='read';$('vWrite').hidden=view!=='write';
+  $('new').hidden=!boss();$('mode').hidden=!admin||view==='write';
+  $('mode').textContent=preview?'관리자 화면으로':'회원 화면 보기';
+  $('role').textContent=!items&&!problem?'확인 중':boss()?'관리자로 접속 중':preview?'회원 화면 미리보기':'회원 화면';
+  $('count').textContent=items?`운행 중인 공지 ${items.length}건`:problem?'운행 정보 없음':'열차 정보를 불러오는 중';
+  if(view==='list')list();if(view==='read')read();
+}
+function list(){
+  const q=$('q').value.trim().toLowerCase();
+  const hit=(items||[]).filter(x=>!q||(x.title+'\n'+x.body).toLowerCase().includes(q));
+  const had=document.activeElement?.dataset?.id;
+  $('list').replaceChildren(...hit.map(x=>{const li=el('li'),b=el('button'),t=el('span','t'),im=pics(x);b.type='button';b.dataset.id=x.id;
+    t.append(...kinds(x),el('strong','',x.title),el('small','',day(x.createdAt)+(im.length?` · 이미지 ${im.length}장`:'')));b.append(t);
+    if(im[0]){const i=pic(im[0]);i.alt='';i.loading='lazy';i.onerror=()=>i.remove();b.append(i)}
+    b.onclick=()=>location.hash='n-'+x.id;li.append(b);return li}));
+  if(had)[...$('list').querySelectorAll('button')].find(b=>b.dataset.id===had)?.focus();
+  $('msg').hidden=!!hit.length&&!problem;
+  $('login').hidden=!needLogin;
+  $('msg').textContent=problem||(!items?'공지를 불러오는 중이에요.':items.length?'조건에 맞는 공지가 없어요.':boss()?'아직 공지가 없어요. 위의 노란 버튼으로 첫 공지를 올려 보세요.':'아직 도착한 공지가 없어요.');
+}
+function read(){
+  const x=items?.find(i=>i.id===cur);$('acts').hidden=!x||!boss();
+  const k=JSON.stringify([cur,x,!items,problem]);if(k===shown)return;shown=k;$('sure').hidden=true;$('edit').hidden=$('del').hidden=false;err('rE');
+  $('kinds').replaceChildren(...(x?kinds(x):[]));
+  $('rT').textContent=x?x.title:problem||(items?'삭제되었거나 없는 공지예요.':'불러오는 중이에요.');
+  $('rM').textContent=x?day(x.createdAt)+(x.updatedAt?` · ${day(x.updatedAt)} 수정`:''):'';
+  $('rB').replaceChildren(...(x?.body||'').split(/(https:\/\/[^\s<>"']+)/).map((s,i)=>{if(i%2){const a=el('a','',s);a.href=s;a.target='_blank';a.rel='noopener noreferrer';return a}return s}));
+  $('pics').replaceChildren(...(x?pics(x):[]).map(id=>{const b=el('button'),i=pic(id);b.type='button';b.setAttribute('aria-label','이미지 크게 보기');i.onerror=()=>b.replaceWith(el('div','miss','이미지를 불러올 수 없어요.'));b.append(i);b.onclick=()=>{$('view').querySelector('img').src=src(id);$('view').showModal()};return b}));
+}
+$('view').onclick=()=>$('view').close();
+
+/* 화면 이동 */
+function route(){if(view==='write')return;const m=location.hash.match(/^#n-([\w-]+)$/);cur=m?m[1]:null;view=m?'read':'list';draw();scrollTo(0,0);if(m)$('rT').focus({preventScroll:true})}
+addEventListener('hashchange',route);
+$('back').onclick=()=>location.hash='';
+$('q').oninput=list;
+$('mode').onclick=()=>{preview=!preview;draw()};
+
+/* 작성 */
+const state=()=>view==='write'&&d?{id:d.id,images:d.images,fresh,title:$('title').value,body:$('body').value,category:pick('cat')}:null;
+const keep=()=>{try{const s=state();s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch{}};
+function open(s,news=[]){
+  d={id:s.id||null,images:[...pics(s)]};fresh=[...news];view='write';
+  $('fH').textContent=d.id?'공지 수정':'공지 등록';$('save').textContent=d.id?'수정 저장':'등록하기';
+  $('title').value=s.title||'';$('body').value=s.body||'';
+  const c=[...document.getElementsByName('cat')];(c.find(r=>r.value===s.category)||c[0]).checked=true;
+  err('fE');thumbs();draw();keep();
+}
+function thumbs(){
+  $('n').textContent=d.images.length;$('save').disabled=!!busy||saving;
+  $('th').replaceChildren(...d.images.map((id,n)=>{const w=el('div'),b=el('button','','빼기');b.type='button';b.setAttribute('aria-label',`이미지 ${n+1} 빼기`);b.onclick=()=>{d.images=d.images.filter(i=>i!==id);if(fresh.includes(id)){fresh=fresh.filter(i=>i!==id);wipe([id])}thumbs();keep()};w.append(pic(id),b);return w}),...(busy?[el('b','',`이미지 ${busy}장 올리는 중`)]:[]));
+}
+const wipe=ids=>ids.forEach(id=>api('/images/'+id,{method:'DELETE'}).catch(()=>{}));
+function close(){view='list';d=null;fresh=[];keep();route()}
+async function shrink(file){
+  const im=await createImageBitmap(file).catch(()=>null);if(!im)throw Object.assign(new Error('JPG, PNG, GIF, WebP 이미지만 올릴 수 있어요.'),{shown:true});
+  const r=Math.min(1,1800/Math.max(im.width,im.height));
+  if(file.type==='image/gif'||(r===1&&file.size<9e5)){im.close();return file}
+  const c=el('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);im.close();
+  return await new Promise(ok=>c.toBlob(b=>ok(b&&b.size<file.size?b:file),'image/jpeg',.86));
+}
+async function add(files){
+  if(!files.length||!d||saving)return;err('fE');
+  const mine=d,room=10-d.images.length-busy,go=[...files].slice(0,Math.max(0,room));let bad=files.length>go.length?'이미지는 10장까지 첨부할 수 있어요.':'';
+  busy+=go.length;thumbs();
+  for(const f of go){
+    try{const b=await shrink(f),r=await api('/images',{method:'POST',body:b});if(d===mine){d.images.push(r.id);fresh.push(r.id)}else wipe([r.id])}
+    catch(e){bad=`${f.name}: ${why(e)}`}
+    busy--;if(d===mine){thumbs();keep()}else if(d)thumbs();
+  }
+  if(bad&&d===mine)err('fE',bad);
+}
+$('file').onchange=e=>{const l=[...e.target.files];e.target.value='';add(l)};
+for(const t of['dragover','dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('on',t==='dragover');if(t==='drop')add([...e.dataTransfer.files])});
+$('new').onclick=()=>{open({});scrollTo(0,0);$('title').focus()};
+$('edit').onclick=()=>{const x=items?.find(i=>i.id===cur);if(x){open(x);scrollTo(0,0);$('title').focus()}};
+$('cancel').onclick=()=>{if(saving)return;wipe(fresh);close()};
+$('f').oninput=keep;
+$('f').onsubmit=async e=>{
+  e.preventDefault();if(busy||saving)return;
+  const title=$('title').value.trim(),body=$('body').value.trim();
+  if(!title){err('fE','제목을 입력해 주세요.');return $('title').focus()}
+  if(!body&&!d.images.length){err('fE','내용을 쓰거나 이미지를 첨부해 주세요.');return $('body').focus()}
+  saving=true;$('save').disabled=true;err('fE');
+  const old=d.id,data={title,body,category:pick('cat'),images:[...d.images]};
+  try{
+    if(old)await api('/notices/'+old,{method:'PUT',body:data});else await api('/notices',{method:'POST',body:data});
+    saving=false;view='list';d=null;fresh=[];keep();shown='';
+    await load();const to=old?'#n-'+old:'';if(location.hash===to)route();else location.hash=to;
+  }catch(x){saving=false;$('save').disabled=false;err('fE',why(x))}
+};
+/* 삭제 */
+const ask=on=>{$('sure').hidden=!on;$('edit').hidden=$('del').hidden=on;(on?$('nah'):$('del')).focus()};
+$('del').onclick=()=>ask(true);$('nah').onclick=()=>ask(false);
+$('yes').onclick=async()=>{const x=items?.find(i=>i.id===cur);if(!x)return;$('yes').disabled=true;
+  try{await api('/notices/'+x.id,{method:'DELETE'});await load();location.hash=''}catch(e){err('rE',why(e))}$('yes').disabled=false};
+
+/* 시작 */
+async function load(){
+  try{const v=await api('/notices');admin=v.admin;items=v.notices;problem='';needLogin=false}
+  catch(e){needLogin=e.code==='login_required'||e.code==='nickname_required';
+    if(needLogin){items=null;admin=false}
+    problem=needLogin?'공지는 회원만 볼 수 있어요.':items?'':why(e)}
+  draw();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view!=='write'&&!needLogin)load()});
+(async()=>{
+  route();await load();
+  if(admin){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s&&view!=='write')open(s,s.fresh||[])}
+})();
+}
+</script>
 </body>
 </html>
